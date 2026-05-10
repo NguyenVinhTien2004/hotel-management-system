@@ -1,0 +1,501 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Khách sạn Cây Dừa</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: linear-gradient(160deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 0;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 100;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 24px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+
+        .logo-text { color: #fff; font-size: 15px; font-weight: 600; line-height: 1.3; }
+        .logo-text span { color: #52c41a; font-size: 12px; font-weight: 400; display: block; }
+
+        .sidebar-nav { padding: 20px 12px; flex: 1; }
+
+        .nav-label {
+            color: rgba(255,255,255,0.35);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 0 12px;
+            margin: 16px 0 8px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-item.active { background: linear-gradient(135deg, rgba(82,196,26,0.25), rgba(82,196,26,0.1)); color: #52c41a; }
+        .nav-item i { font-size: 18px; width: 20px; text-align: center; }
+
+        .sidebar-footer {
+            padding: 16px 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            margin: 0 12px;
+        }
+
+        .btn-logout {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 11px 14px;
+            background: rgba(255,77,79,0.12);
+            border: none; border-radius: 10px;
+            color: #ff6b6b; font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-logout:hover { background: rgba(255,77,79,0.22); }
+        .btn-logout i { font-size: 18px; }
+
+        /* ===== MAIN ===== */
+        .main {
+            margin-left: 240px;
+            flex: 1;
+            padding: 28px 32px;
+            min-height: 100vh;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .topbar-left h2 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+        .topbar-left p { font-size: 13px; color: #8a94a6; margin-top: 2px; }
+
+        .topbar-right {
+            display: flex; align-items: center; gap: 14px;
+        }
+
+        .user-badge {
+            display: flex; align-items: center; gap: 10px;
+            background: #fff;
+            padding: 8px 16px 8px 10px;
+            border-radius: 50px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+
+        .user-avatar {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, #52c41a, #389e0d);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 700; font-size: 13px;
+        }
+
+        .user-name { font-size: 14px; font-weight: 600; color: #1a1a2e; }
+
+        /* ===== STAT CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex; align-items: center; gap: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .stat-card:nth-child(1)::before { background: linear-gradient(90deg, #667eea, #764ba2); }
+        .stat-card:nth-child(2)::before { background: linear-gradient(90deg, #52c41a, #389e0d); }
+        .stat-card:nth-child(3)::before { background: linear-gradient(90deg, #fa8c16, #d46b08); }
+        .stat-card:nth-child(4)::before { background: linear-gradient(90deg, #13c2c2, #006d75); }
+
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+
+        .stat-icon {
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #667eea22, #764ba222); }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #52c41a22, #389e0d22); }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #fa8c1622, #d46b0822); }
+        .stat-card:nth-child(4) .stat-icon { background: linear-gradient(135deg, #13c2c222, #006d7522); }
+
+        .stat-info { flex: 1; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #1a1a2e; line-height: 1; }
+        .stat-label { font-size: 12px; color: #8a94a6; margin-top: 4px; font-weight: 500; }
+
+        /* ===== BOTTOM GRID ===== */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .card-title {
+            font-size: 16px; font-weight: 700; color: #1a1a2e;
+            margin-bottom: 20px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .card-title i { color: #52c41a; font-size: 20px; }
+
+        /* ===== ROOM HIGHLIGHT ===== */
+        .room-row { display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid #f0f4f8; }
+        .room-row:last-child { border-bottom:none; }
+        .room-thumb { width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,#52c41a,#096dd9); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex-shrink:0; }
+        .room-row-info { flex:1; }
+        .room-row-name { font-size:14px; font-weight:600; color:#1a1a2e; }
+        .room-row-meta { font-size:12px; color:#8a94a6; margin-top:2px; }
+        .room-row-price { font-size:14px; font-weight:700; color:#52c41a; white-space:nowrap; }
+        .room-row-badge { font-size:11px; padding:3px 8px; border-radius:20px; background:#f6ffed; color:#389e0d; font-weight:600; }
+
+        /* ===== CONTACT CARD ===== */
+        .contact-item { display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid #f0f4f8; }
+        .contact-item:last-child { border-bottom:none; }
+        .contact-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+        .contact-label { font-size:12px; color:#8a94a6; }
+        .contact-value { font-size:14px; font-weight:600; color:#1a1a2e; margin-top:1px; }
+
+        /* ===== ACTIVITY ===== */
+        .activity-empty {
+            display: flex; flex-direction: column; align-items: center;
+            padding: 30px 0; color: #c0c8d4; gap: 10px;
+        }
+
+        .activity-empty i { font-size: 40px; }
+        .activity-empty p { font-size: 13px; }
+
+        .activity-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f4f8;
+        }
+
+        .activity-item:last-child { border-bottom: none; }
+
+        .activity-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #52c41a;
+            margin-top: 5px; flex-shrink: 0;
+        }
+
+        .activity-text { font-size: 13px; color: #4a5568; line-height: 1.5; }
+        .activity-time { font-size: 11px; color: #a0aec0; margin-top: 2px; }
+
+        /* ===== WELCOME BANNER ===== */
+        .welcome-banner {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .welcome-banner::after {
+            content: '🌴';
+            position: absolute;
+            right: 28px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 64px;
+            opacity: 0.15;
+        }
+
+        .welcome-text h3 { color: #fff; font-size: 20px; font-weight: 700; }
+        .welcome-text p { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 4px; }
+
+        .welcome-badge {
+            background: linear-gradient(135deg, #52c41a, #389e0d);
+            color: #fff; font-size: 12px; font-weight: 600;
+            padding: 6px 14px; border-radius: 50px;
+            margin-top: 12px; display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">
+                Khách sạn Cây Dừa
+                <span>Khách hàng</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="dashboard.html" class="nav-item active">
+                <i class='bx bxs-dashboard'></i> Dashboard
+            </a>
+
+            <div class="nav-label">Phòng & Đặt phòng</div>
+            <a href="room-list.html" class="nav-item">
+                <i class='bx bxs-hotel'></i> Xem phòng
+            </a>
+            <a href="bookings.html" class="nav-item">
+                <i class='bx bxs-calendar-plus'></i> Đặt phòng
+            </a>
+            <a href="booking-history.html" class="nav-item">
+                <i class='bx bxs-book-content'></i> Lịch sử đặt phòng
+            </a>
+
+            <div class="nav-label">Dịch vụ</div>
+            <a href="customer-services.html" class="nav-item">
+                <i class='bx bxs-bell'></i> Dịch vụ khách sạn
+            </a>
+            <a href="feedback.html" class="nav-item">
+                <i class='bx bxs-star'></i> Đánh giá dịch vụ
+            </a>
+
+            <div class="nav-label">Tài khoản</div>
+            <a href="profile.html" class="nav-item">
+                <i class='bx bxs-user-circle'></i> Tài khoản của tôi
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()">
+                <i class='bx bx-log-out'></i> Đăng xuất
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Xin chào, <span id="userGreeting">Khách hàng</span> 👋</h2>
+                <p id="currentDate"></p>
+            </div>
+            <div class="topbar-right">
+                <div class="user-badge">
+                    <div class="user-avatar" id="userAvatar">K</div>
+                    <span class="user-name" id="userName"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- WELCOME BANNER -->
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h3>Chào mừng đến với Khách sạn Cây Dừa</h3>
+                <p>Trải nghiệm dịch vụ lưu trú đẳng cấp, thoải mái và tiện nghi</p>
+                <a href="room-list.html" class="welcome-badge">🏨 Xem phòng ngay</a>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="myBookings">0</div>
+                    <div class="stat-label">Đặt phòng của tôi</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏨</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="availableRooms">0</div>
+                    <div class="stat-label">Phòng trống</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="myFeedbacks">0</div>
+                    <div class="stat-label">Đánh giá của tôi</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🛎️</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalServices">0</div>
+                    <div class="stat-label">Dịch vụ có sẵn</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM -->
+        <div class="bottom-grid">
+            <div class="card">
+                <div class="card-title" style="justify-content:space-between">
+                    <span style="display:flex;align-items:center;gap:8px"><i class='bx bxs-hotel'></i> Phòng nổi bật</span>
+                    <a href="room-list.html" style="font-size:13px;font-weight:500;color:#52c41a;text-decoration:none">Xem tất cả →</a>
+                </div>
+                <div id="featuredRooms">
+                    <div style="text-align:center;padding:30px;color:#c0c8d4;font-size:13px">Đang tải...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class='bx bx-info-circle'></i> Thông tin khách sạn</div>
+                <div class="contact-item">
+                    <div class="contact-icon" style="background:#f6ffed">📍</div>
+                    <div><div class="contact-label">Địa chỉ</div><div class="contact-value">123 Đường Cây Dừa, TP. HCM</div></div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon" style="background:#e6f7ff">📞</div>
+                    <div><div class="contact-label">Điện thoại</div><div class="contact-value">1800 1234</div></div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon" style="background:#fff7e6">✉️</div>
+                    <div><div class="contact-label">Email</div><div class="contact-value">info@caydua.vn</div></div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon" style="background:#f9f0ff">🕐</div>
+                    <div><div class="contact-label">Check-in / Check-out</div><div class="contact-value">14:00 / 12:00</div></div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon" style="background:#fff1f0">🌐</div>
+                    <div><div class="contact-label">Website</div><div class="contact-value">www.caydua.vn</div></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="auth.js"></script>
+    <script src="toast.js"></script>
+    <script>
+        function checkAuth() {
+            if (!Auth.requireCustomer()) return;
+            const user = Auth.getUser();
+            const name = user.name || 'Khách hàng';
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userGreeting').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+        }
+
+        function setDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('vi-VN', options);
+        }
+
+        function logout() { Auth.logoutCustomer(); }
+
+        async function loadDashboardData() {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch(AppConfig.getApiUrl() + '/dashboard/stats', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('availableRooms').textContent = data.availableRooms || 0;
+                    document.getElementById('totalServices').textContent = data.totalServices || 0;
+                    document.getElementById('myBookings').textContent = data.myBookings || 0;
+                    document.getElementById('myFeedbacks').textContent = data.myFeedbacks || 0;
+                }
+            } catch (e) {}
+        }
+
+        checkAuth();
+        setDate();
+        loadDashboardData();
+        loadFeaturedRooms();
+
+        async function loadFeaturedRooms() {
+            try {
+                const res = await fetch(AppConfig.getApiUrl() + '/rooms?status=available', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                if (!res.ok) return;
+                const { rooms } = await res.json();
+                const top = rooms.slice(0, 4);
+                const typeColors = { 'Đơn':'linear-gradient(135deg,#52c41a,#389e0d)', 'Đôi':'linear-gradient(135deg,#1890ff,#096dd9)', 'Gia Đình':'linear-gradient(135deg,#fa8c16,#d46b08)', 'VIP':'linear-gradient(135deg,#722ed1,#531dab)' };
+                document.getElementById('featuredRooms').innerHTML = top.length === 0
+                    ? '<div style="text-align:center;padding:30px;color:#c0c8d4;font-size:13px">Không có phòng trống</div>'
+                    : top.map(r => `
+                    <div class="room-row">
+                        <div class="room-thumb" style="background:${typeColors[r.type]||'linear-gradient(135deg,#52c41a,#096dd9)'}">${r.number}</div>
+                        <div class="room-row-info">
+                            <div class="room-row-name">${r.name}</div>
+                            <div class="room-row-meta">${r.type} &nbsp;•&nbsp; ${r.capacity} người</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div class="room-row-price">${Number(r.price).toLocaleString('vi-VN')}</div>
+                            <div class="room-row-badge">Trống</div>
+                        </div>
+                    </div>`).join('');
+            } catch(e) {}
+        }
+    </script>
+</body>
+</html>
+

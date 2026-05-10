@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch phòng - Khách sạn Cây Dừa</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="admin-layout.css">
+    <style>
+        .calendar-controls { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+        .month-nav { display:flex; align-items:center; gap:10px; }
+        .month-nav button { width:36px; height:36px; border-radius:10px; border:1.5px solid #e8edf2; background:#fff; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; transition:.2s; }
+        .month-nav button:hover { background:#f0f4f8; }
+        .month-title { font-size:17px; font-weight:700; color:#1a1a2e; min-width:160px; text-align:center; }
+
+        .calendar-wrap { overflow-x:auto; }
+        .calendar-table { border-collapse:collapse; min-width:100%; }
+        .calendar-table th { padding:10px 8px; font-size:11px; font-weight:600; color:#8a94a6; text-transform:uppercase; border:1px solid #f0f4f8; background:#f8fafc; text-align:center; min-width:38px; }
+        .calendar-table th.room-col { min-width:160px; text-align:left; padding-left:14px; }
+        .calendar-table td { border:1px solid #f0f4f8; padding:4px; height:44px; vertical-align:middle; text-align:center; }
+        .calendar-table td.room-name-cell { text-align:left; padding:8px 14px; background:#fff; }
+        .room-label { font-size:13px; font-weight:600; color:#1a1a2e; }
+        .room-label-sub { font-size:11px; color:#8a94a6; }
+
+        .day-cell { position:relative; }
+        .day-cell.today { background:#f6ffed; }
+        .day-cell.weekend { background:#fafafa; }
+
+        .booking-block { border-radius:6px; padding:3px 7px; font-size:11px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+        .booking-pending  { background:#fff7e6; color:#d46b08; border:1px solid #ffd591; }
+        .booking-confirmed { background:#e6f7ff; color:#096dd9; border:1px solid #91d5ff; }
+        .booking-checked_in { background:#f6ffed; color:#389e0d; border:1px solid #b7eb8f; }
+        .booking-checked_out { background:#f0f4f8; color:#4a5568; border:1px solid #d9e2ec; }
+        .booking-cancelled { background:#fff1f0; color:#cf1322; border:1px solid #ffa39e; }
+
+        .legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+        .legend-item { display:flex; align-items:center; gap:6px; font-size:12px; color:#4a5568; }
+        .legend-dot { width:12px; height:12px; border-radius:3px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">Khách sạn Cây Dừa<span>Quản trị</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="admin-dashboard.html" class="nav-item"><i class='bx bxs-dashboard'></i> Dashboard</a>
+            <div class="nav-label">Quản lý</div>
+            <a href="customers.html" class="nav-item"><i class='bx bxs-user-detail'></i> Khách hàng</a>
+            <a href="admin-bookings.html" class="nav-item"><i class='bx bxs-calendar-check'></i> Đặt phòng</a>
+            <a href="rooms.html" class="nav-item"><i class='bx bxs-hotel'></i> Phòng</a>
+            <a href="admin-services.html" class="nav-item"><i class='bx bxs-bell'></i> Dịch vụ</a>
+            <a href="invoices.html" class="nav-item"><i class='bx bxs-receipt'></i> Hóa đơn</a>
+            <div class="nav-label">Báo cáo</div>
+            <a href="admin-reports.html" class="nav-item"><i class='bx bxs-bar-chart-alt-2'></i> Doanh thu</a>
+            <a href="admin-calendar.html" class="nav-item active"><i class='bx bxs-calendar'></i> Lịch phòng</a>
+            <a href="admin-staff.html" class="nav-item"><i class='bx bxs-group'></i> Nhân viên</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class='bx bx-log-out'></i> Đăng xuất</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Lịch phòng</h2>
+                <p>Xem tình trạng đặt phòng theo tháng</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="calendar-controls">
+                <div class="month-nav">
+                    <button onclick="changeMonth(-1)"><i class='bx bx-chevron-left'></i></button>
+                    <div class="month-title" id="monthTitle"></div>
+                    <button onclick="changeMonth(1)"><i class='bx bx-chevron-right'></i></button>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="goToday()">Hôm nay</button>
+                <select id="typeFilter" class="form-input" style="width:auto;padding:8px 14px;" onchange="renderCalendar()">
+                    <option value="">Tất cả loại phòng</option>
+                    <option value="Đơn">Phòng đơn</option>
+                    <option value="Đôi">Phòng đôi</option>
+                    <option value="Gia Đình">Phòng gia đình</option>
+                    <option value="VIP">Phòng VIP</option>
+                </select>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#fff7e6;border:1px solid #ffd591;"></div> Chờ xác nhận</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#e6f7ff;border:1px solid #91d5ff;"></div> Đã xác nhận</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f6ffed;border:1px solid #b7eb8f;"></div> Đang ở</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f0f4f8;border:1px solid #d9e2ec;"></div> Đã trả phòng</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#fff1f0;border:1px solid #ffa39e;"></div> Đã hủy</div>
+            </div>
+
+            <div class="calendar-wrap">
+                <div id="calendarContainer">
+                    <div style="text-align:center;padding:40px;color:#c0c8d4">Đang tải...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tooltip chi tiết booking -->
+    <div id="bookingTooltip" style="display:none;position:fixed;background:#1a1a2e;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:240px;line-height:1.6;pointer-events:none;"></div>
+
+    <script src="js/config.js"></script>
+    <script>
+        const API_URL = AppConfig.getApiUrl();
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth() + 1;
+        let allRooms = [], allBookings = [];
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!token || (user.role !== 'admin' && user.role !== 'staff')) {
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'admin-login.html'; }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 12) { currentMonth = 1; currentYear++; }
+            if (currentMonth < 1) { currentMonth = 12; currentYear--; }
+            loadCalendar();
+        }
+
+        function goToday() {
+            currentYear = new Date().getFullYear();
+            currentMonth = new Date().getMonth() + 1;
+            loadCalendar();
+        }
+
+        async function loadCalendar() {
+            const token = localStorage.getItem('token');
+            document.getElementById('calendarContainer').innerHTML = '<div style="text-align:center;padding:40px;color:#c0c8d4">Đang tải...</div>';
+            try {
+                const [roomsRes, calRes] = await Promise.all([
+                    fetch(`${API_URL}/rooms`, { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch(`${API_URL}/rooms/calendar?month=${currentMonth}&year=${currentYear}`, { headers: { 'Authorization': `Bearer ${token}` } })
+                ]);
+                if (roomsRes.ok) { const d = await roomsRes.json(); allRooms = d.rooms || []; }
+                if (calRes.ok) { const d = await calRes.json(); allBookings = d.bookings || []; }
+                renderCalendar();
+            } catch(e) {
+                document.getElementById('calendarContainer').innerHTML = '<div style="text-align:center;padding:40px;color:#ff4d4f">Lỗi kết nối server</div>';
+            }
+        }
+
+        function renderCalendar() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const rooms = typeFilter ? allRooms.filter(r => r.type === typeFilter) : allRooms;
+
+            const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+            const today = new Date();
+            const monthNames = ['','Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+            document.getElementById('monthTitle').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            // Header ngày
+            let headerHtml = '<th class="room-col">Phòng</th>';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const date = new Date(currentYear, currentMonth - 1, d);
+                const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+                const isToday = today.getDate() === d && today.getMonth() + 1 === currentMonth && today.getFullYear() === currentYear;
+                headerHtml += `<th style="${isToday ? 'color:#52c41a;' : isWeekend ? 'color:#fa8c16;' : ''}">${d}</th>`;
+            }
+
+            // Rows phòng
+            let rowsHtml = '';
+            rooms.forEach(room => {
+                rowsHtml += `<tr>
+                    <td class="room-name-cell">
+                        <div class="room-label">${room.number} - ${room.name}</div>
+                        <div class="room-label-sub">${room.type}</div>
+                    </td>`;
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const cellDate = new Date(currentYear, currentMonth - 1, d);
+                    const isToday = today.getDate() === d && today.getMonth() + 1 === currentMonth && today.getFullYear() === currentYear;
+                    const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
+
+                    // Tìm booking cho phòng này vào ngày này
+                    const booking = allBookings.find(b => {
+                        if (b.room_id !== room.id) return false;
+                        const ci = new Date(b.check_in);
+                        const co = new Date(b.check_out);
+                        return cellDate >= ci && cellDate < co;
+                    });
+
+                    let cellContent = '';
+                    if (booking) {
+                        const statusLabel = { pending:'Chờ', confirmed:'Xác nhận', checked_in:'Đang ở', checked_out:'Trả phòng', cancelled:'Hủy' };
+                        cellContent = `<div class="booking-block booking-${booking.status}"
+                            onmouseenter="showTooltip(event, ${JSON.stringify({
+                                name: booking.customer_name,
+                                status: statusLabel[booking.status] || booking.status,
+                                checkIn: booking.check_in,
+                                checkOut: booking.check_out,
+                                amount: booking.total_amount
+                            }).replace(/"/g, '&quot;')})"
+                            onmouseleave="hideTooltip()">
+                            ${booking.customer_name.split(' ').pop()}
+                        </div>`;
+                    }
+
+                    rowsHtml += `<td class="day-cell ${isToday ? 'today' : ''} ${isWeekend ? 'weekend' : ''}">${cellContent}</td>`;
+                }
+                rowsHtml += '</tr>';
+            });
+
+            document.getElementById('calendarContainer').innerHTML = `
+                <table class="calendar-table">
+                    <thead><tr>${headerHtml}</tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>`;
+        }
+
+        function showTooltip(e, data) {
+            const tip = document.getElementById('bookingTooltip');
+            const fmt = d => new Date(d).toLocaleDateString('vi-VN');
+            tip.innerHTML = `
+                <div style="font-weight:700;margin-bottom:6px;">${data.name}</div>
+                <div>📅 ${fmt(data.checkIn)} → ${fmt(data.checkOut)}</div>
+                <div>📌 ${data.status}</div>
+                <div>💰 ${Number(data.amount).toLocaleString('vi-VN')} VND</div>`;
+            tip.style.display = 'block';
+            tip.style.left = (e.clientX + 14) + 'px';
+            tip.style.top = (e.clientY - 10) + 'px';
+        }
+
+        function hideTooltip() {
+            document.getElementById('bookingTooltip').style.display = 'none';
+        }
+
+        checkAuth();
+        loadCalendar();
+    </script>
+</body>
+</html>
+
+
+

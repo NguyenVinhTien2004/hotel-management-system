@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch phòng - Nhân viên</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="staff-layout.css">
+    <style>
+        .calendar-wrap{overflow-x:auto;}
+        .cal-table{border-collapse:collapse;min-width:100%;}
+        .cal-table th{padding:10px 8px;font-size:11px;font-weight:600;color:#8a94a6;text-transform:uppercase;border:1px solid #f0f4f8;background:#f8fafc;text-align:center;min-width:38px;}
+        .cal-table th.room-col{min-width:160px;text-align:left;padding-left:14px;}
+        .cal-table td{border:1px solid #f0f4f8;padding:4px;height:44px;vertical-align:middle;text-align:center;}
+        .cal-table td.room-cell{text-align:left;padding:8px 14px;background:#fff;}
+        .room-label{font-size:13px;font-weight:600;color:#1a1a2e;}
+        .room-sub{font-size:11px;color:#8a94a6;}
+        .bk-block{border-radius:6px;padding:3px 7px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+        .bk-pending{background:#fff7e6;color:#d46b08;border:1px solid #ffd591;}
+        .bk-confirmed{background:#e6f7ff;color:#096dd9;border:1px solid #91d5ff;}
+        .bk-checked_in{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f;}
+        .bk-checked_out{background:#f0f4f8;color:#4a5568;border:1px solid #d9e2ec;}
+        .bk-cancelled{background:#fff1f0;color:#cf1322;border:1px solid #ffa39e;}
+        .month-nav{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+        .month-nav button{width:36px;height:36px;border-radius:10px;border:1.5px solid #e8edf2;background:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+        .month-nav button:hover{background:#f0f4f8;}
+        .month-title{font-size:17px;font-weight:700;color:#1a1a2e;min-width:160px;text-align:center;}
+        .legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+        .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#4a5568;}
+        .legend-dot{width:12px;height:12px;border-radius:3px;}
+        .today-cell{background:#f0f7ff;}
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">Khách sạn Cây Dừa<span>Nhân viên</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="staff-dashboard.html" class="nav-item"><i class='bx bxs-dashboard'></i> Dashboard</a>
+            <div class="nav-label">Nghiệp vụ</div>
+            <a href="staff-bookings.html" class="nav-item"><i class='bx bxs-calendar-check'></i> Đặt phòng</a>
+            <a href="staff-rooms.html" class="nav-item"><i class='bx bxs-hotel'></i> Phòng</a>
+            <a href="staff-customers.html" class="nav-item"><i class='bx bxs-user-detail'></i> Khách hàng</a>
+            <a href="staff-services.html" class="nav-item"><i class='bx bxs-bell'></i> Dịch vụ</a>
+            <a href="staff-calendar.html" class="nav-item active"><i class='bx bxs-calendar'></i> Lịch phòng</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class='bx bx-log-out'></i> Đăng xuất</button>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h2>Lịch phòng</h2><p>Xem tình trạng đặt phòng theo tháng</p></div>
+        </div>
+        <div class="card">
+            <div class="month-nav">
+                <button onclick="changeMonth(-1)"><i class='bx bx-chevron-left'></i></button>
+                <div class="month-title" id="monthTitle"></div>
+                <button onclick="changeMonth(1)"><i class='bx bx-chevron-right'></i></button>
+                <button class="btn btn-secondary btn-sm" onclick="goToday()">Hôm nay</button>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#fff7e6;border:1px solid #ffd591;"></div>Chờ xác nhận</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#e6f7ff;border:1px solid #91d5ff;"></div>Đã xác nhận</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f6ffed;border:1px solid #b7eb8f;"></div>Đang ở</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f0f4f8;border:1px solid #d9e2ec;"></div>Đã trả phòng</div>
+            </div>
+            <div class="calendar-wrap">
+                <div id="calendarContainer"><div style="text-align:center;padding:40px;color:#c0c8d4">Đang tải...</div></div>
+            </div>
+        </div>
+    </main>
+    <div id="tooltip" style="display:none;position:fixed;background:#1a1a2e;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:240px;line-height:1.6;pointer-events:none;"></div>
+    <script src="js/config.js"></script>
+    <script src="auth.js"></script>
+    <script src="toast.js"></script>
+    <script>
+        const API_URL = AppConfig.getApiUrl();
+        let cy = new Date().getFullYear(), cm = new Date().getMonth()+1;
+        let allRooms = [], allBookings = [];
+        function checkAuth() { Auth.requireStaff(); }
+        function logout() { Auth.logoutStaff(); }
+        function changeMonth(d) { cm+=d; if(cm>12){cm=1;cy++;}if(cm<1){cm=12;cy--;} loadCalendar(); }
+        function goToday() { cy=new Date().getFullYear(); cm=new Date().getMonth()+1; loadCalendar(); }
+        async function loadCalendar() {
+            const token = localStorage.getItem('token');
+            document.getElementById('calendarContainer').innerHTML = '<div style="text-align:center;padding:40px;color:#c0c8d4">Đang tải...</div>';
+            try {
+                const [rRes, cRes] = await Promise.all([
+                    fetch(`${API_URL}/rooms`, { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch(`${API_URL}/rooms/calendar?month=${cm}&year=${cy}`, { headers: { 'Authorization': `Bearer ${token}` } })
+                ]);
+                if (rRes.ok) { const d = await rRes.json(); allRooms = d.rooms||[]; }
+                if (cRes.ok) { const d = await cRes.json(); allBookings = d.bookings||[]; }
+                renderCalendar();
+            } catch(e) { document.getElementById('calendarContainer').innerHTML = '<div style="text-align:center;padding:40px;color:#ff4d4f">Lỗi kết nối</div>'; }
+        }
+        function renderCalendar() {
+            const days = new Date(cy, cm, 0).getDate();
+            const today = new Date();
+            const months = ['','Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+            document.getElementById('monthTitle').textContent = `${months[cm]} ${cy}`;
+            let header = '<th class="room-col">Phòng</th>';
+            for (let d=1; d<=days; d++) {
+                const dt = new Date(cy, cm-1, d);
+                const isToday = today.getDate()===d && today.getMonth()+1===cm && today.getFullYear()===cy;
+                const isWe = dt.getDay()===0||dt.getDay()===6;
+                header += `<th style="${isToday?'color:#1890ff;':isWe?'color:#fa8c16;':''}">${d}</th>`;
+            }
+            let rows = '';
+            allRooms.forEach(room => {
+                rows += `<tr><td class="room-cell"><div class="room-label">${room.number} - ${room.name}</div><div class="room-sub">${room.type}</div></td>`;
+                for (let d=1; d<=days; d++) {
+                    const cell = new Date(cy, cm-1, d);
+                    const isToday = today.getDate()===d && today.getMonth()+1===cm && today.getFullYear()===cy;
+                    const bk = allBookings.find(b => {
+                        if (b.room_id !== room.id) return false;
+                        return cell >= new Date(b.check_in) && cell < new Date(b.check_out);
+                    });
+                    let content = '';
+                    if (bk) {
+                        const sl = {pending:'Chờ',confirmed:'Xác nhận',checked_in:'Đang ở',checked_out:'Trả phòng',cancelled:'Hủy'};
+                        content = `<div class="bk-block bk-${bk.status}"
+                            onmouseenter="showTip(event,'${bk.customer_name}','${sl[bk.status]}','${bk.check_in}','${bk.check_out}','${bk.total_amount}')"
+                            onmouseleave="hideTip()">${bk.customer_name.split(' ').pop()}</div>`;
+                    }
+                    rows += `<td class="${isToday?'today-cell':''}">${content}</td>`;
+                }
+                rows += '</tr>';
+            });
+            document.getElementById('calendarContainer').innerHTML = `<table class="cal-table"><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table>`;
+        }
+        function showTip(e, name, status, ci, co, amt) {
+            const t = document.getElementById('tooltip');
+            const fmt = d => new Date(d).toLocaleDateString('vi-VN');
+            t.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">${name}</div><div>📅 ${fmt(ci)} → ${fmt(co)}</div><div>📌 ${status}</div><div>💰 ${Number(amt).toLocaleString('vi-VN')} VND</div>`;
+            t.style.display='block'; t.style.left=(e.clientX+14)+'px'; t.style.top=(e.clientY-10)+'px';
+        }
+        function hideTip() { document.getElementById('tooltip').style.display='none'; }
+        checkAuth(); loadCalendar();
+    </script>
+</body>
+</html>
+

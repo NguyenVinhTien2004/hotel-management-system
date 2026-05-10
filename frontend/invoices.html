@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý hóa đơn - Khách sạn Cây Dừa</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="admin-layout.css">
+    <link rel="stylesheet" href="toast.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">Khách sạn Cây Dừa<span style="color:#fa8c16;">Quản trị</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="admin-dashboard.html" class="nav-item"><i class='bx bxs-dashboard'></i> Dashboard</a>
+            <div class="nav-label">Quản lý</div>
+            <a href="customers.html" class="nav-item"><i class='bx bxs-user-detail'></i> Khách hàng</a>
+            <a href="admin-bookings.html" class="nav-item"><i class='bx bxs-calendar-check'></i> Đặt phòng</a>
+            <a href="rooms.html" class="nav-item"><i class='bx bxs-hotel'></i> Phòng</a>
+            <a href="admin-services.html" class="nav-item"><i class='bx bxs-bell'></i> Dịch vụ</a>
+            <a href="invoices.html" class="nav-item active"><i class='bx bxs-receipt'></i> Hóa đơn</a>
+            <div class="nav-label">Báo cáo & Công cụ</div>
+            <a href="admin-reports.html" class="nav-item"><i class='bx bxs-bar-chart-alt-2'></i> Báo cáo doanh thu</a>
+            <a href="admin-calendar.html" class="nav-item"><i class='bx bxs-calendar'></i> Lịch phòng</a>
+            <a href="admin-staff.html" class="nav-item"><i class='bx bxs-group'></i> Nhân viên</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class='bx bx-log-out'></i> Đăng xuất</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Quản lý hóa đơn</h2>
+                <p>Danh sách tất cả hóa đơn trong hệ thống</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap;">
+                <input type="text" id="searchInput" placeholder="🔍 Tìm khách hàng, booking ID..." class="form-input" style="width:260px;" oninput="filterInvoices()">
+                <select id="statusFilter" class="form-input" style="width:auto;" onchange="filterInvoices()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="pending">Chờ thanh toán</option>
+                    <option value="paid">Đã thanh toán</option>
+                    <option value="cancelled">Đã hủy</option>
+                </select>
+                <span id="totalCount" style="font-size:13px;color:#8a94a6;margin-left:auto;"></span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Booking</th><th>Khách hàng</th>
+                            <th>Tiền phòng</th><th>Tiền dịch vụ</th><th>Tổng tiền</th>
+                            <th>Trạng thái</th><th>Ngày tạo</th><th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesTableBody">
+                        <tr><td colspan="9" style="text-align:center;padding:40px;color:#c0c8d4">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="auth.js"></script>
+    <script src="toast.js"></script>
+    <script>
+        const API_URL = AppConfig.getApiUrl();
+        let allInvoices = [];
+
+        function checkAuth() { Auth.requireAdmin(); }
+        function logout() { Auth.logoutAdmin(); }
+
+        async function loadInvoices() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/admin/invoices`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (res.ok) { const d = await res.json(); allInvoices = d.invoices || []; filterInvoices(); }
+            } catch(e) {
+                document.getElementById('invoicesTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#ff4d4f">Lỗi kết nối server</td></tr>';
+            }
+        }
+
+        function filterInvoices() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const filtered = allInvoices.filter(i =>
+                (!search || i.customer_name.toLowerCase().includes(search) || String(i.booking_id).includes(search)) &&
+                (!status || i.status === status)
+            );
+            displayInvoices(filtered);
+        }
+
+        const statusText = { pending:'Chờ thanh toán', paid:'Đã thanh toán', cancelled:'Đã hủy' };
+        const statusClass = { pending:'badge-pending', paid:'badge-confirmed', cancelled:'badge-cancelled' };
+
+        function displayInvoices(invoices) {
+            document.getElementById('totalCount').textContent = `${invoices.length} hóa đơn`;
+            const tbody = document.getElementById('invoicesTableBody');
+            if (invoices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#c0c8d4">Không có dữ liệu</td></tr>';
+                return;
+            }
+            tbody.innerHTML = invoices.map(i => `
+                <tr>
+                    <td><strong>#${i.id}</strong></td>
+                    <td><a href="admin-bookings.html" style="color:#1890ff;font-weight:600;">#${i.booking_id}</a></td>
+                    <td style="font-weight:600;color:#1a1a2e;">${i.customer_name}</td>
+                    <td>${Number(i.room_charges).toLocaleString('vi-VN')} VND</td>
+                    <td>${Number(i.service_charges).toLocaleString('vi-VN')} VND</td>
+                    <td style="font-weight:700;color:#52c41a;">${Number(i.total_amount).toLocaleString('vi-VN')} VND</td>
+                    <td>
+                        <select onchange="updateStatus(${i.id}, this.value)" class="form-input" style="padding:5px 10px;width:auto;font-size:12px;">
+                            <option value="pending" ${i.status==='pending'?'selected':''}>Chờ thanh toán</option>
+                            <option value="paid" ${i.status==='paid'?'selected':''}>Đã thanh toán</option>
+                            <option value="cancelled" ${i.status==='cancelled'?'selected':''}>Đã hủy</option>
+                        </select>
+                    </td>
+                    <td style="font-size:12px;color:#8a94a6;">${new Date(i.created_at).toLocaleDateString('vi-VN')}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteInvoice(${i.id})"><i class='bx bx-trash'></i></button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function updateStatus(id, status) {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/admin/invoices/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ status })
+                });
+                if (!res.ok) { const d = await res.json(); alert(d.message); loadInvoices(); }
+            } catch(e) { alert('Lỗi kết nối server'); }
+        }
+
+        async function deleteInvoice(id) {
+            if (!confirm(`Xóa hóa đơn #${id}?`)) return;
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/admin/invoices/${id}`, {
+                    method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) { loadInvoices(); alert('Xóa thành công!'); }
+                else { const d = await res.json(); alert(d.message); }
+            } catch(e) { alert('Lỗi kết nối server'); }
+        }
+
+        checkAuth();
+        loadInvoices();
+    </script>
+</body>
+</html>
+
+
+

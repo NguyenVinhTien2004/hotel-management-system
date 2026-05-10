@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phòng - Nhân viên</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="staff-layout.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">Khách sạn Cây Dừa<span>Nhân viên</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="staff-dashboard.html" class="nav-item"><i class='bx bxs-dashboard'></i> Dashboard</a>
+            <div class="nav-label">Nghiệp vụ</div>
+            <a href="staff-bookings.html" class="nav-item"><i class='bx bxs-calendar-check'></i> Đặt phòng</a>
+            <a href="staff-rooms.html" class="nav-item active"><i class='bx bxs-hotel'></i> Phòng</a>
+            <a href="staff-customers.html" class="nav-item"><i class='bx bxs-user-detail'></i> Khách hàng</a>
+            <a href="staff-services.html" class="nav-item"><i class='bx bxs-bell'></i> Dịch vụ</a>
+            <a href="staff-calendar.html" class="nav-item"><i class='bx bxs-calendar'></i> Lịch phòng</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class='bx bx-log-out'></i> Đăng xuất</button>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h2>Trạng thái phòng</h2><p>Xem và cập nhật trạng thái phòng</p></div>
+        </div>
+        <div class="card">
+            <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+                <input type="text" id="searchInput" placeholder="🔍 Tìm số phòng, tên..." class="form-input" style="width:220px;" oninput="filterRooms()">
+                <select id="typeFilter" class="form-input" style="width:auto;" onchange="filterRooms()">
+                    <option value="">Tất cả loại</option>
+                    <option value="Đơn">Phòng Đơn</option>
+                    <option value="Đôi">Phòng Đôi</option>
+                    <option value="Gia Đình">Phòng Gia Đình</option>
+                    <option value="VIP">Phòng VIP</option>
+                </select>
+                <select id="statusFilter" class="form-input" style="width:auto;" onchange="filterRooms()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="available">Có sẵn</option>
+                    <option value="occupied">Đã đặt</option>
+                    <option value="maintenance">Bảo trì</option>
+                </select>
+                <span id="totalCount" style="font-size:13px;color:#8a94a6;margin-left:auto;align-self:center;"></span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Số phòng</th><th>Tên phòng</th><th>Loại</th><th>Giá/đêm</th><th>Sức chứa</th><th>Trạng thái</th></tr></thead>
+                    <tbody id="roomsTableBody"><tr><td colspan="6" style="text-align:center;padding:40px;color:#c0c8d4">Đang tải...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <script src="js/config.js"></script>
+    <script src="auth.js"></script>
+    <script src="toast.js"></script>
+    <script>
+        const API_URL = AppConfig.getApiUrl();
+        let allRooms = [];
+        function checkAuth() { Auth.requireStaff(); }
+        function logout() { Auth.logoutStaff(); }
+        async function loadRooms() {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/rooms`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (res.ok) { const d = await res.json(); allRooms = d.rooms || []; filterRooms(); }
+        }
+        function filterRooms() {
+            const s = document.getElementById('searchInput').value.toLowerCase();
+            const t = document.getElementById('typeFilter').value;
+            const st = document.getElementById('statusFilter').value;
+            const f = allRooms.filter(r => (!s || r.number.toLowerCase().includes(s) || r.name.toLowerCase().includes(s)) && (!t || r.type===t) && (!st || r.status===st));
+            document.getElementById('totalCount').textContent = `${f.length} phòng`;
+            const statusLabel = { available:'Có sẵn', occupied:'Đã đặt', maintenance:'Bảo trì' };
+            document.getElementById('roomsTableBody').innerHTML = f.length === 0
+                ? '<tr><td colspan="6" style="text-align:center;padding:40px;color:#c0c8d4">Không có dữ liệu</td></tr>'
+                : f.map(r => `<tr>
+                    <td><strong>${r.number}</strong></td>
+                    <td style="font-weight:600;color:#1a1a2e;">${r.name}</td>
+                    <td>${r.type}</td>
+                    <td style="font-weight:600;color:#1890ff;">${Number(r.price).toLocaleString('vi-VN')} VND</td>
+                    <td>${r.capacity} người</td>
+                    <td>
+                        <select onchange="updateStatus(${r.id},this.value)" class="form-input" style="padding:5px 10px;width:auto;font-size:12px;">
+                            <option value="available" ${r.status==='available'?'selected':''}>Có sẵn</option>
+                            <option value="occupied" ${r.status==='occupied'?'selected':''}>Đã đặt</option>
+                            <option value="maintenance" ${r.status==='maintenance'?'selected':''}>Bảo trì</option>
+                        </select>
+                    </td>
+                </tr>`).join('');
+        }
+        async function updateStatus(id, status) {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_URL}/rooms/${id}/status`, {
+                method:'PUT', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+                body: JSON.stringify({ status })
+            });
+            if (!res.ok) { const d = await res.json(); alert(d.message); loadRooms(); }
+        }
+        checkAuth(); loadRooms();
+    </script>
+</body>
+</html>
+

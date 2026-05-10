@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dịch vụ khách sạn - Khách sạn Cây Dừa</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="layout.css">
+    <style>
+        .cat-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+        .cat-tab { display:flex; align-items:center; gap:8px; padding:9px 18px; border-radius:50px; border:1.5px solid #e8edf2; background:#fff; font-size:13px; font-weight:600; color:#4a5568; cursor:pointer; transition:all .2s; }
+        .cat-tab:hover { border-color:#52c41a; color:#52c41a; }
+        .cat-tab.active { background:#52c41a; border-color:#52c41a; color:#fff; }
+
+        .services-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+        .service-card { background:#fff; border-radius:16px; padding:20px; box-shadow:0 2px 12px rgba(0,0,0,.06); display:flex; gap:16px; align-items:flex-start; transition:all .2s; border:1.5px solid transparent; }
+        .service-card:hover { border-color:#52c41a; transform:translateY(-2px); box-shadow:0 8px 24px rgba(82,196,26,.12); }
+        .svc-icon { width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0; }
+        .svc-name { font-size:15px; font-weight:700; color:#1a1a2e; margin-bottom:4px; }
+        .svc-desc { font-size:13px; color:#8a94a6; margin-bottom:10px; line-height:1.5; }
+        .svc-footer { display:flex; align-items:center; justify-content:space-between; }
+        .svc-price { font-size:17px; font-weight:700; color:#52c41a; }
+        .svc-contact { font-size:12px; color:#8a94a6; background:#f8fafc; padding:5px 10px; border-radius:20px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">Khách sạn Cây Dừa<span>Khách hàng</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="dashboard.html" class="nav-item"><i class='bx bxs-dashboard'></i> Dashboard</a>
+            <div class="nav-label">Phòng & Đặt phòng</div>
+            <a href="room-list.html" class="nav-item"><i class='bx bxs-hotel'></i> Xem phòng</a>
+            <a href="bookings.html" class="nav-item"><i class='bx bxs-calendar-plus'></i> Đặt phòng</a>
+            <a href="booking-history.html" class="nav-item"><i class='bx bxs-book-content'></i> Lịch sử đặt phòng</a>
+            <div class="nav-label">Dịch vụ</div>
+            <a href="customer-services.html" class="nav-item active"><i class='bx bxs-bell'></i> Dịch vụ khách sạn</a>
+            <a href="feedback.html" class="nav-item"><i class='bx bxs-star'></i> Đánh giá dịch vụ</a>
+            <div class="nav-label">Tài khoản</div>
+            <a href="profile.html" class="nav-item"><i class='bx bxs-user-circle'></i> Tài khoản của tôi</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class='bx bx-log-out'></i> Đăng xuất</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Dịch vụ khách sạn</h2>
+                <p>Các dịch vụ tiện ích dành cho quý khách</p>
+            </div>
+            <div class="user-badge">
+                <div class="user-avatar" id="userAvatar">K</div>
+                <span class="user-name" id="userName"></span>
+            </div>
+        </div>
+
+        <div class="cat-tabs">
+            <button class="cat-tab active" data-cat="all">✅ Tất cả</button>
+            <button class="cat-tab" data-cat="food">🍽️ Ăn uống</button>
+            <button class="cat-tab" data-cat="transport">🚗 Vận chuyển</button>
+            <button class="cat-tab" data-cat="spa">💆 Spa & Massage</button>
+            <button class="cat-tab" data-cat="laundry">👕 Giặt ủi</button>
+            <button class="cat-tab" data-cat="other">⭐ Khác</button>
+        </div>
+
+        <div class="services-grid" id="servicesGrid"></div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script>
+        let allServices = [];
+        const iconMap = { food:'🍽️', transport:'🚗', spa:'💆', laundry:'👕', other:'⭐' };
+        const colorMap = { food:'background:linear-gradient(135deg,#fff7e6,#ffe7ba)', transport:'background:linear-gradient(135deg,#e6f7ff,#bae7ff)', spa:'background:linear-gradient(135deg,#f9f0ff,#efdbff)', laundry:'background:linear-gradient(135deg,#e6fffb,#b5f5ec)', other:'background:linear-gradient(135deg,#f6ffed,#d9f7be)' };
+
+        function checkAuth() {
+            if (!localStorage.getItem('token')) { window.location.href = 'index.html'; return; }
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const name = user.name || 'Khách hàng';
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+        }
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+        async function loadServices() {
+            try {
+                const res = await fetch(AppConfig.getApiUrl() + '/services');
+                if (res.ok) { const d = await res.json(); allServices = d.services || []; displayServices(allServices); }
+            } catch(e) {}
+        }
+
+        function displayServices(services) {
+            document.getElementById('servicesGrid').innerHTML = services.length === 0
+                ? '<div class="empty-state" style="grid-column:1/-1"><i class="bx bx-bell-off"></i><p>Chưa có dịch vụ nào</p></div>'
+                : services.map(s => `
+                <div class="service-card" data-cat="${s.category}">
+                    <div class="svc-icon" style="${colorMap[s.category]||colorMap.other}">${iconMap[s.category]||'⭐'}</div>
+                    <div style="flex:1">
+                        <div class="svc-name">${s.name}</div>
+                        <div class="svc-desc">${s.description || 'Dịch vụ chất lượng cao'}</div>
+                        <div class="svc-footer">
+                            <span class="svc-price">${Number(s.price).toLocaleString('vi-VN')} VND</span>
+                            <span class="svc-contact">📞 Liên hệ lễ tân</span>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        document.querySelectorAll('.cat-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const cat = tab.dataset.cat;
+                displayServices(cat === 'all' ? allServices : allServices.filter(s => s.category === cat));
+            });
+        });
+
+        checkAuth(); loadServices();
+    </script>
+</body>
+</html>
+

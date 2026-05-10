@@ -1,0 +1,326 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý phòng - Khách sạn Cây Dừa</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="admin-layout.css">
+    <link rel="stylesheet" href="toast.css">
+    <style>
+        .status-available { background:#f6ffed; color:#389e0d; border:1px solid #b7eb8f; }
+        .status-occupied   { background:#fff1f0; color:#cf1322; border:1px solid #ffa39e; }
+        .status-maintenance{ background:#fff7e6; color:#d46b08; border:1px solid #ffd591; }
+        .status-badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">Khách sạn Cây Dừa<span style="color:#fa8c16;">Quản trị</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="admin-dashboard.html" class="nav-item"><i class='bx bxs-dashboard'></i> Dashboard</a>
+            <div class="nav-label">Quản lý</div>
+            <a href="customers.html" class="nav-item"><i class='bx bxs-user-detail'></i> Khách hàng</a>
+            <a href="admin-bookings.html" class="nav-item"><i class='bx bxs-calendar-check'></i> Đặt phòng</a>
+            <a href="rooms.html" class="nav-item active"><i class='bx bxs-hotel'></i> Phòng</a>
+            <a href="admin-services.html" class="nav-item"><i class='bx bxs-bell'></i> Dịch vụ</a>
+            <a href="invoices.html" class="nav-item"><i class='bx bxs-receipt'></i> Hóa đơn</a>
+            <div class="nav-label">Báo cáo & Công cụ</div>
+            <a href="admin-reports.html" class="nav-item"><i class='bx bxs-bar-chart-alt-2'></i> Báo cáo doanh thu</a>
+            <a href="admin-calendar.html" class="nav-item"><i class='bx bxs-calendar'></i> Lịch phòng</a>
+            <a href="admin-staff.html" class="nav-item"><i class='bx bxs-group'></i> Nhân viên</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class='bx bx-log-out'></i> Đăng xuất</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Quản lý phòng</h2>
+                <p>Danh sách tất cả phòng trong khách sạn</p>
+            </div>
+            <button class="btn btn-primary" onclick="showAddModal()"><i class='bx bx-plus'></i> Thêm phòng</button>
+        </div>
+
+        <div class="card">
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap;">
+                <input type="text" id="searchInput" placeholder="🔍 Tìm số phòng, tên phòng..." class="form-input" style="width:240px;" oninput="filterRooms()">
+                <select id="typeFilter" class="form-input" style="width:auto;" onchange="filterRooms()">
+                    <option value="">Tất cả loại</option>
+                    <option value="Đơn">Phòng Đơn</option>
+                    <option value="Đôi">Phòng Đôi</option>
+                    <option value="Gia Đình">Phòng Gia Đình</option>
+                    <option value="VIP">Phòng VIP</option>
+                </select>
+                <select id="statusFilter" class="form-input" style="width:auto;" onchange="filterRooms()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="available">Có sẵn</option>
+                    <option value="occupied">Đã đặt</option>
+                    <option value="maintenance">Bảo trì</option>
+                </select>
+                <span id="totalCount" style="font-size:13px;color:#8a94a6;margin-left:auto;"></span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Số phòng</th><th>Tên phòng</th><th>Loại</th>
+                            <th>Giá/đêm</th><th>Sức chứa</th><th>Trạng thái</th><th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roomsTableBody">
+                        <tr><td colspan="7" style="text-align:center;padding:40px;color:#c0c8d4">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal thêm/sửa phòng -->
+    <div id="roomModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm phòng mới</h3>
+                <button class="modal-close" onclick="hideModal()"><i class='bx bx-x'></i></button>
+            </div>
+            <form id="roomForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editId">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label>Số phòng *</label>
+                            <input type="text" id="roomNumber" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tên phòng *</label>
+                            <input type="text" id="roomName" class="form-input" required>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label>Loại phòng *</label>
+                            <select id="roomType" class="form-input" required>
+                                <option value="">Chọn loại</option>
+                                <option value="Đơn">Phòng Đơn</option>
+                                <option value="Đôi">Phòng Đôi</option>
+                                <option value="Gia Đình">Phòng Gia Đình</option>
+                                <option value="VIP">Phòng VIP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Sức chứa (người) *</label>
+                            <input type="number" id="roomCapacity" min="1" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Giá/đêm (VND) *</label>
+                        <input type="number" id="roomPrice" min="0" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hình ảnh phòng</label>
+                        <input type="file" id="roomImage" accept="image/*" class="form-input" style="padding:6px;">
+                        <div id="imagePreview" style="margin-top:8px;display:none;">
+                            <img id="previewImg" style="width:100%;max-height:160px;object-fit:cover;border-radius:8px;">
+                        </div>
+                        <div id="currentImage" style="margin-top:8px;display:none;">
+                            <p style="font-size:12px;color:#8a94a6;margin-bottom:4px;">Ảnh hiện tại:</p>
+                            <img id="currentImg" style="width:100%;max-height:160px;object-fit:cover;border-radius:8px;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả</label>
+                        <textarea id="roomDescription" rows="3" class="form-input"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="hideModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="auth.js"></script>
+    <script src="toast.js"></script>
+    <script>
+        const API_URL = AppConfig.getApiUrl();
+        let allRooms = [];
+
+        function checkAuth() { Auth.requireAdmin(); }
+        function logout() { Auth.logoutAdmin(); }
+
+        async function loadRooms() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/rooms`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (res.ok) { const d = await res.json(); allRooms = d.rooms || []; filterRooms(); }
+            } catch(e) {
+                document.getElementById('roomsTableBody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#ff4d4f">Lỗi kết nối server</td></tr>';
+            }
+        }
+
+        function filterRooms() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const type = document.getElementById('typeFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const filtered = allRooms.filter(r =>
+                (!search || r.number.toLowerCase().includes(search) || r.name.toLowerCase().includes(search)) &&
+                (!type || r.type === type) &&
+                (!status || r.status === status)
+            );
+            displayRooms(filtered);
+        }
+
+        const statusLabel = { available:'Có sẵn', occupied:'Đã đặt', maintenance:'Bảo trì' };
+
+        function displayRooms(rooms) {
+            document.getElementById('totalCount').textContent = `${rooms.length} phòng`;
+            const tbody = document.getElementById('roomsTableBody');
+            if (rooms.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#c0c8d4">Không có dữ liệu</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rooms.map(r => `
+                <tr>
+                    <td><strong>${r.number}</strong></td>
+                    <td style="font-weight:600;color:#1a1a2e;">${r.name}</td>
+                    <td>${r.type}</td>
+                    <td style="font-weight:600;color:#52c41a;">${Number(r.price).toLocaleString('vi-VN')} VND</td>
+                    <td>${r.capacity} người</td>
+                    <td>
+                        <select onchange="updateStatus(${r.id}, this.value)" class="form-input" style="padding:5px 10px;width:auto;font-size:12px;">
+                            <option value="available" ${r.status==='available'?'selected':''}>Có sẵn</option>
+                            <option value="occupied" ${r.status==='occupied'?'selected':''}>Đã đặt</option>
+                            <option value="maintenance" ${r.status==='maintenance'?'selected':''}>Bảo trì</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" onclick="editRoom(${r.id})" style="margin-right:6px;"><i class='bx bx-edit'></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteRoom(${r.id}, '${r.name}')"><i class='bx bx-trash'></i></button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = 'Thêm phòng mới';
+            document.getElementById('submitBtn').textContent = 'Thêm';
+            document.getElementById('editId').value = '';
+            document.getElementById('roomForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('currentImage').style.display = 'none';
+            document.getElementById('roomModal').classList.remove('hidden');
+        }
+
+        function editRoom(id) {
+            const r = allRooms.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('modalTitle').textContent = 'Sửa thông tin phòng';
+            document.getElementById('submitBtn').textContent = 'Cập nhật';
+            document.getElementById('editId').value = id;
+            document.getElementById('roomNumber').value = r.number;
+            document.getElementById('roomName').value = r.name;
+            document.getElementById('roomType').value = r.type;
+            document.getElementById('roomCapacity').value = r.capacity;
+            document.getElementById('roomPrice').value = r.price;
+            document.getElementById('roomDescription').value = r.description || '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('roomImage').value = '';
+            // Hiển thị ảnh hiện tại nếu có
+            if (r.image) {
+                document.getElementById('currentImg').src = r.image;
+                document.getElementById('currentImage').style.display = 'block';
+            } else {
+                document.getElementById('currentImage').style.display = 'none';
+            }
+            document.getElementById('roomModal').classList.remove('hidden');
+        }
+
+        function hideModal() {
+            document.getElementById('roomModal').classList.add('hidden');
+            document.getElementById('roomForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('currentImage').style.display = 'none';
+        }
+
+        // Preview ảnh khi chọn file
+        document.getElementById('roomImage').addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                    document.getElementById('currentImage').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('roomForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const editId = document.getElementById('editId').value;
+
+            const formData = new FormData();
+            formData.append('number', document.getElementById('roomNumber').value);
+            formData.append('name', document.getElementById('roomName').value);
+            formData.append('type', document.getElementById('roomType').value);
+            formData.append('capacity', document.getElementById('roomCapacity').value);
+            formData.append('price', document.getElementById('roomPrice').value);
+            formData.append('description', document.getElementById('roomDescription').value);
+            const imageFile = document.getElementById('roomImage').files[0];
+            if (imageFile) formData.append('image', imageFile);
+
+            try {
+                const url = editId ? `${API_URL}/rooms/${editId}` : `${API_URL}/rooms`;
+                const method = editId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                const d = await res.json();
+                if (res.ok) { hideModal(); loadRooms(); alert(editId ? 'Cập nhật thành công!' : 'Thêm phòng thành công!'); }
+                else alert(d.message || 'Có lỗi xảy ra');
+            } catch(e) { alert('Lỗi kết nối server'); }
+        });
+
+        async function updateStatus(id, status) {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/rooms/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ status })
+                });
+                if (!res.ok) { const d = await res.json(); alert(d.message); loadRooms(); }
+            } catch(e) { alert('Lỗi kết nối server'); }
+        }
+
+        async function deleteRoom(id, name) {
+            if (!confirm(`Xóa phòng "${name}"?`)) return;
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/rooms/${id}`, {
+                    method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) { loadRooms(); alert('Xóa phòng thành công!'); }
+                else { const d = await res.json(); alert(d.message); }
+            } catch(e) { alert('Lỗi kết nối server'); }
+        }
+
+        checkAuth();
+        loadRooms();
+    </script>
+</body>
+</html>
+
+
+

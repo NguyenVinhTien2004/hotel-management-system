@@ -1,0 +1,343 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Khách sạn Cây Dừa</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="admin-layout.css">
+    <style>
+        .sidebar .logo-text span { color:#fa8c16; }
+        .nav-item.active { background:linear-gradient(135deg,rgba(250,140,22,.25),rgba(250,140,22,.1)); color:#fa8c16; }
+
+        .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:24px; }
+        .stat-card { background:#fff; border-radius:16px; padding:20px; box-shadow:0 2px 12px rgba(0,0,0,.06); display:flex; align-items:center; gap:16px; position:relative; overflow:hidden; transition:transform .2s,box-shadow .2s; }
+        .stat-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,.1); }
+        .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+        .stat-card:nth-child(1)::before { background:linear-gradient(90deg,#52c41a,#389e0d); }
+        .stat-card:nth-child(2)::before { background:linear-gradient(90deg,#1890ff,#096dd9); }
+        .stat-card:nth-child(3)::before { background:linear-gradient(90deg,#fa8c16,#d46b08); }
+        .stat-card:nth-child(4)::before { background:linear-gradient(90deg,#722ed1,#531dab); }
+        .stat-card:nth-child(5)::before { background:linear-gradient(90deg,#13c2c2,#006d75); }
+        .stat-card:nth-child(6)::before { background:linear-gradient(90deg,#eb2f96,#c41d7f); }
+        .stat-icon { width:50px; height:50px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+        .stat-value { font-size:26px; font-weight:700; color:#1a1a2e; line-height:1; }
+        .stat-label { font-size:12px; color:#8a94a6; margin-top:4px; font-weight:500; }
+
+        .bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        .section-title { font-size:15px; font-weight:700; color:#1a1a2e; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; }
+        .section-title a { font-size:12px; font-weight:500; color:#52c41a; text-decoration:none; }
+
+        .booking-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #f0f4f8; }
+        .booking-item:last-child { border-bottom:none; }
+        .booking-avatar { width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#1890ff,#096dd9); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; flex-shrink:0; }
+        .booking-info { flex:1; }
+        .booking-name { font-size:13px; font-weight:600; color:#1a1a2e; }
+        .booking-meta { font-size:11px; color:#8a94a6; margin-top:2px; }
+        .booking-amount { font-size:13px; font-weight:700; color:#52c41a; white-space:nowrap; }
+
+        .notif-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #f0f4f8; cursor:pointer; }
+        .notif-item:last-child { border-bottom:none; }
+        .notif-dot { width:8px; height:8px; border-radius:50%; background:#1890ff; margin-top:5px; flex-shrink:0; }
+        .notif-dot.read { background:#d9e2ec; }
+        .notif-text { font-size:13px; color:#4a5568; line-height:1.5; flex:1; }
+        .notif-time { font-size:11px; color:#a0aec0; margin-top:2px; }
+
+        .welcome-banner { background:linear-gradient(135deg,#1a1a2e 0%,#0f3460 100%); border-radius:16px; padding:24px 28px; margin-bottom:24px; position:relative; overflow:hidden; }
+        .welcome-banner::after { content:'🌴'; position:absolute; right:28px; top:50%; transform:translateY(-50%); font-size:64px; opacity:.15; }
+        .welcome-banner h3 { color:#fff; font-size:18px; font-weight:700; }
+        .welcome-banner p { color:rgba(255,255,255,.6); font-size:13px; margin-top:4px; }
+
+        .quick-links { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+        .quick-link { background:rgba(255,255,255,.12); color:#fff; font-size:12px; font-weight:600; padding:7px 14px; border-radius:20px; text-decoration:none; transition:.2s; border:1px solid rgba(255,255,255,.2); }
+        .quick-link:hover { background:rgba(255,255,255,.22); }
+
+        @media(max-width:900px) { .stats-grid { grid-template-columns:1fr 1fr; } .bottom-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><img src="/images/logo.png" alt="Logo"></div>
+            <div class="logo-text">Khách sạn Cây Dừa<span>Quản trị</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Tổng quan</div>
+            <a href="admin-dashboard.html" class="nav-item active"><i class='bx bxs-dashboard'></i> Dashboard</a>
+            <div class="nav-label">Quản lý</div>
+            <a href="customers.html" class="nav-item"><i class='bx bxs-user-detail'></i> Khách hàng</a>
+            <a href="admin-bookings.html" class="nav-item"><i class='bx bxs-calendar-check'></i> Đặt phòng</a>
+            <a href="rooms.html" class="nav-item"><i class='bx bxs-hotel'></i> Phòng</a>
+            <a href="admin-services.html" class="nav-item"><i class='bx bxs-bell'></i> Dịch vụ</a>
+            <a href="invoices.html" class="nav-item"><i class='bx bxs-receipt'></i> Hóa đơn</a>
+            <div class="nav-label">Báo cáo & Công cụ</div>
+            <a href="admin-reports.html" class="nav-item"><i class='bx bxs-bar-chart-alt-2'></i> Báo cáo doanh thu</a>
+            <a href="admin-calendar.html" class="nav-item"><i class='bx bxs-calendar'></i> Lịch phòng</a>
+            <a href="admin-staff.html" class="nav-item"><i class='bx bxs-group'></i> Nhân viên</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="logout()"><i class='bx bx-log-out'></i> Đăng xuất</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <h2>Xin chào, <span id="adminGreeting">Admin</span> 👋</h2>
+                <p id="currentDate"></p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <!-- Notification bell -->
+                <div style="position:relative;">
+                    <button onclick="toggleNotif()" style="width:40px;height:40px;border-radius:12px;background:#fff;border:none;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07);font-size:18px;display:flex;align-items:center;justify-content:center;">
+                        🔔
+                        <span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ff4d4f;color:#fff;font-size:10px;font-weight:700;padding:2px 5px;border-radius:10px;"></span>
+                    </button>
+                    <div id="notifDropdown" style="display:none;position:absolute;right:0;top:48px;width:320px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.15);z-index:200;overflow:hidden;">
+                        <div style="padding:14px 18px;border-bottom:1px solid #f0f4f8;font-size:14px;font-weight:700;color:#1a1a2e;">Thông báo</div>
+                        <div id="notifList" style="max-height:320px;overflow-y:auto;padding:8px 0;"></div>
+                    </div>
+                </div>
+                <div class="user-badge">
+                    <div class="user-avatar" style="background:linear-gradient(135deg,#fa8c16,#d46b08);" id="adminAvatar">A</div>
+                    <span class="user-name" id="adminName">Admin</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div>
+                <h3>Bảng điều khiển quản trị</h3>
+                <p>Quản lý toàn bộ hoạt động khách sạn Cây Dừa</p>
+                <div class="quick-links">
+                    <a href="admin-bookings.html" class="quick-link">📅 Đặt phòng mới</a>
+                    <a href="admin-calendar.html" class="quick-link">📆 Lịch phòng</a>
+                    <a href="admin-reports.html" class="quick-link">📊 Báo cáo</a>
+                    <a href="admin-staff.html" class="quick-link">👥 Nhân viên</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#f6ffed;">💰</div>
+                <div>
+                    <div class="stat-value" id="statRevenue">—</div>
+                    <div class="stat-label">Tổng doanh thu</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e6f7ff;">📅</div>
+                <div>
+                    <div class="stat-value" id="statBookings">—</div>
+                    <div class="stat-label">Tổng đặt phòng</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fff7e6;">⏳</div>
+                <div>
+                    <div class="stat-value" id="statPending">—</div>
+                    <div class="stat-label">Chờ xác nhận</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#f9f0ff;">🏨</div>
+                <div>
+                    <div class="stat-value" id="statRooms">—</div>
+                    <div class="stat-label">Phòng trống</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e6fffb;">🛎️</div>
+                <div>
+                    <div class="stat-value" id="statServices">—</div>
+                    <div class="stat-label">Dịch vụ</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fff0f6;">💵</div>
+                <div>
+                    <div class="stat-value" id="statToday">—</div>
+                    <div class="stat-label">Doanh thu hôm nay</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Grid -->
+        <div class="bottom-grid">
+            <!-- Booking gần đây -->
+            <div class="card">
+                <div class="section-title">
+                    <span><i class='bx bxs-calendar-check' style="color:#52c41a;margin-right:6px;"></i>Đặt phòng gần đây</span>
+                    <a href="admin-bookings.html">Xem tất cả →</a>
+                </div>
+                <div id="recentBookings">
+                    <div style="text-align:center;padding:30px;color:#c0c8d4;font-size:13px;">Đang tải...</div>
+                </div>
+            </div>
+
+            <!-- Thông báo -->
+            <div class="card">
+                <div class="section-title">
+                    <span><i class='bx bxs-bell' style="color:#52c41a;margin-right:6px;"></i>Thông báo mới</span>
+                    <span id="unreadCount" style="font-size:12px;color:#8a94a6;"></span>
+                </div>
+                <div id="notifPanel">
+                    <div style="text-align:center;padding:30px;color:#c0c8d4;font-size:13px;">Đang tải...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="auth.js"></script>
+    <script src="toast.js"></script>
+    <script>
+        const API_URL = AppConfig.getApiUrl();
+
+        function checkAuth() {
+            if (!Auth.requireAdmin()) return;
+            const name = Auth.getUser().name || Auth.getUser().username || 'Admin';
+            document.getElementById('adminGreeting').textContent = name;
+            document.getElementById('adminName').textContent = name;
+            document.getElementById('adminAvatar').textContent = name.charAt(0).toUpperCase();
+        }
+        function logout() { Auth.logoutAdmin(); }
+
+        let notifOpen = false;
+
+        function fmtMoney(n) {
+            if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M VND';
+            if (n >= 1000) return (n / 1000).toFixed(0) + 'K VND';
+            return Number(n).toLocaleString('vi-VN') + ' VND';
+        }
+
+        async function loadStats() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/dashboard/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const s = await res.json();
+                    document.getElementById('statRevenue').textContent = fmtMoney(s.totalRevenue || 0);
+                    document.getElementById('statBookings').textContent = s.totalBookings || 0;
+                    document.getElementById('statPending').textContent = s.pendingBookings || 0;
+                    document.getElementById('statRooms').textContent = s.availableRooms || 0;
+                    document.getElementById('statServices').textContent = s.totalServices || 0;
+                    document.getElementById('statToday').textContent = fmtMoney(s.todayRevenue || 0);
+                }
+            } catch(e) {}
+        }
+
+        async function loadRecentBookings() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/bookings`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                const bookings = (data.bookings || []).slice(0, 6);
+                const statusColor = { pending:'#fa8c16', confirmed:'#1890ff', checked_in:'#52c41a', checked_out:'#8a94a6', cancelled:'#ff4d4f' };
+                const statusText = { pending:'Chờ xác nhận', confirmed:'Đã xác nhận', checked_in:'Đang ở', checked_out:'Đã trả', cancelled:'Đã hủy' };
+                document.getElementById('recentBookings').innerHTML = bookings.length === 0
+                    ? '<div style="text-align:center;padding:30px;color:#c0c8d4;font-size:13px;">Chưa có đặt phòng</div>'
+                    : bookings.map(b => `
+                        <div class="booking-item">
+                            <div class="booking-avatar">${b.customer_name.charAt(0).toUpperCase()}</div>
+                            <div class="booking-info">
+                                <div class="booking-name">${b.customer_name}</div>
+                                <div class="booking-meta">Phòng ${b.room_number} &nbsp;•&nbsp; <span style="color:${statusColor[b.status]};font-weight:600;">${statusText[b.status]||b.status}</span></div>
+                            </div>
+                            <div class="booking-amount">${Number(b.total_amount).toLocaleString('vi-VN')} VND</div>
+                        </div>`).join('');
+            } catch(e) {}
+        }
+
+        async function loadNotifications() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/admin/notifications`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                const notifs = data.notifications || [];
+                const unread = notifs.filter(n => !n.read_status).length;
+
+                // Badge
+                const badge = document.getElementById('notifBadge');
+                if (unread > 0) { badge.textContent = unread; badge.style.display = 'block'; }
+                else badge.style.display = 'none';
+
+                document.getElementById('unreadCount').textContent = unread > 0 ? `${unread} chưa đọc` : 'Đã đọc hết';
+
+                const renderNotifs = (list, containerId) => {
+                    document.getElementById(containerId).innerHTML = list.length === 0
+                        ? '<div style="text-align:center;padding:20px;color:#c0c8d4;font-size:13px;">Không có thông báo</div>'
+                        : list.slice(0, 8).map(n => `
+                            <div class="notif-item" onclick="markRead(${n.id})">
+                                <div class="notif-dot ${n.read_status ? 'read' : ''}"></div>
+                                <div>
+                                    <div class="notif-text" style="${!n.read_status ? 'font-weight:600;color:#1a1a2e;' : ''}">${n.title}</div>
+                                    <div class="notif-time">${n.message}</div>
+                                    <div class="notif-time">${new Date(n.created_at).toLocaleString('vi-VN')}</div>
+                                </div>
+                            </div>`).join('');
+                };
+
+                renderNotifs(notifs, 'notifPanel');
+
+                // Dropdown
+                document.getElementById('notifList').innerHTML = notifs.length === 0
+                    ? '<div style="text-align:center;padding:20px;color:#c0c8d4;font-size:13px;">Không có thông báo</div>'
+                    : notifs.slice(0, 10).map(n => `
+                        <div onclick="markRead(${n.id})" style="padding:12px 18px;cursor:pointer;background:${!n.read_status ? '#f0f7ff' : '#fff'};border-bottom:1px solid #f8fafc;">
+                            <div style="font-size:13px;font-weight:${!n.read_status ? '600' : '400'};color:#1a1a2e;">${n.title}</div>
+                            <div style="font-size:12px;color:#8a94a6;margin-top:2px;">${n.message}</div>
+                            <div style="font-size:11px;color:#c0c8d4;margin-top:2px;">${new Date(n.created_at).toLocaleString('vi-VN')}</div>
+                        </div>`).join('');
+            } catch(e) {}
+        }
+
+        async function markRead(id) {
+            const token = localStorage.getItem('token');
+            try {
+                await fetch(`${API_URL}/admin/notifications/${id}/read`, {
+                    method: 'PUT', headers: { 'Authorization': `Bearer ${token}` }
+                });
+                loadNotifications();
+            } catch(e) {}
+        }
+
+        function toggleNotif() {
+            notifOpen = !notifOpen;
+            document.getElementById('notifDropdown').style.display = notifOpen ? 'block' : 'none';
+        }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('[onclick="toggleNotif()"]') && !e.target.closest('#notifDropdown')) {
+                document.getElementById('notifDropdown').style.display = 'none';
+                notifOpen = false;
+            }
+        });
+
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('vi-VN', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        checkAuth();
+        loadStats();
+        loadRecentBookings();
+        loadNotifications();
+        setInterval(loadNotifications, 30000);
+    </script>
+</body>
+</html>
+
+
+

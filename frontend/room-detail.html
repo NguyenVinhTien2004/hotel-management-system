@@ -1,0 +1,212 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết phòng - Cây Dừa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <div class="bg-white shadow-sm">
+        <div class="flex items-center justify-between p-4">
+            <div class="flex items-center">
+                <button onclick="history.back()" class="mr-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <div class="flex items-center">
+                    <img src="/images/logo.png" class="w-10 h-10 rounded-full mr-2" alt="Logo">
+                    <span class="font-bold text-lg">Cây Dừa</span>
+                </div>
+            </div>
+            <button class="p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Room Image -->
+    <div class="relative" style="height:320px;overflow:hidden;background:#f0f0f0;">
+        <img id="roomImage" src="" alt="Room Image" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;">
+    </div>
+
+    <!-- Room Info -->
+    <div class="bg-white p-6">
+        <h1 id="roomTitle" class="text-2xl font-bold text-gray-900 mb-4">Phòng Gia Đình</h1>
+        
+        <!-- Room Details -->
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">Thông tin phòng</h3>
+            <div class="flex items-center space-x-6 text-gray-600">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span id="roomCapacity">3-4 người</span>
+                </div>
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2V7"></path>
+                    </svg>
+                    <span id="roomBeds">2 giường đôi</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Amenities -->
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">Tiện nghi phòng</h3>
+            <div class="grid grid-cols-2 gap-4 text-sm text-gray-600">
+                <div class="flex items-center">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Wi-Fi miễn phí</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Máy lạnh</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Tủ lạnh</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Tivi</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Bộ vệ sinh cá nhân</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                    <span>Nước đóng chai miễn phí</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price -->
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Giá phòng</h3>
+            <div class="text-3xl font-bold text-red-500" id="roomPrice">1.300.000 Đ</div>
+        </div>
+
+        <!-- Book Button -->
+        <button onclick="bookRoom()" class="w-full bg-blue-600 text-white py-4 rounded-lg font-semibold text-lg">
+            Đặt phòng
+        </button>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        
+        // Room images by type - dùng ảnh local, fallback Unsplash độ phân giải cao
+        const fallbackImages = {
+            'Đơn': 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1920&q=95&fit=crop',
+            'Đôi': 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1920&q=95&fit=crop',
+            'Gia Đình': 'https://images.unsplash.com/photo-1591088398332-8a7791972843?w=1920&q=95&fit=crop',
+            'VIP': 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1920&q=95&fit=crop'
+        };
+
+        async function loadRoomDetail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomId = urlParams.get('id');
+            
+            if (!roomId) {
+                alert('Không tìm thấy thông tin phòng');
+                history.back();
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/rooms`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                let rooms = [];
+                if (response.ok) {
+                    const data = await response.json();
+                    rooms = data.rooms || [];
+                } else {
+                    // Fallback mock data
+                    rooms = [
+                        { id: 1, number: '101', type: 'Phòng Đơn', price: 220000, capacity: 1, beds_count: 1 },
+                        { id: 2, number: '102', type: 'Phòng Đơn', price: 500000, capacity: 1, beds_count: 1 },
+                        { id: 6, number: '201', type: 'Phòng Đôi', price: 700000, capacity: 2, beds_count: 1 },
+                        { id: 11, number: '301', type: 'Phòng Gia Đình', price: 1300000, capacity: 4, beds_count: 2 }
+                    ];
+                }
+                
+                const room = rooms.find(r => r.id == roomId);
+                if (room) {
+                    displayRoomDetail(room);
+                } else {
+                    alert('Không tìm thấy phòng');
+                    history.back();
+                }
+            } catch (error) {
+                console.error('Error loading room detail:', error);
+            }
+        }
+
+        function displayRoomDetail(room) {
+            const imgEl = document.getElementById('roomImage');
+            // Ưu tiên: ảnh từ API → ảnh local theo loại → fallback Unsplash
+            const fallback = fallbackImages[room.type] || fallbackImages['Đôi'];
+            imgEl.src = room.image || fallback;
+            imgEl.onerror = () => { imgEl.src = fallback; imgEl.onerror = null; };
+            document.getElementById('roomTitle').textContent = room.type;
+            document.getElementById('roomPrice').textContent = room.price.toLocaleString('vi-VN') + ' Đ';
+            
+            // Update capacity and beds info
+            let capacityText = room.capacity + ' người';
+            let bedsText = room.beds_count + ' giường';
+            
+            if (room.type === 'Phòng Gia Đình') {
+                capacityText = '3-4 người';
+                bedsText = '2 giường đôi';
+            } else if (room.type === 'Phòng Đôi') {
+                capacityText = '2 người';
+                bedsText = '1 giường đôi';
+            } else {
+                capacityText = '1 người';
+                bedsText = '1 giường đơn';
+            }
+            
+            document.getElementById('roomCapacity').textContent = capacityText;
+            document.getElementById('roomBeds').textContent = bedsText;
+            
+            // Store room data for booking
+            window.currentRoom = room;
+        }
+
+        function bookRoom() {
+            if (!window.currentRoom) {
+                alert('Không có thông tin phòng');
+                return;
+            }
+            
+            // Check if user is logged in
+            const token = localStorage.getItem('token');
+            if (!token) {
+                if (confirm('Bạn cần đăng nhập để đặt phòng. Chuyển đến trang đăng nhập?')) {
+                    window.location.href = 'index.html';
+                }
+                return;
+            }
+            
+            // Redirect to booking page with room info
+            localStorage.setItem('selectedRoom', JSON.stringify(window.currentRoom));
+            window.location.href = 'bookings.html';
+        }
+
+        // Load room detail on page load
+        loadRoomDetail();
+    </script>
+</body>
+</html>
+
